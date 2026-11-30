@@ -149,9 +149,9 @@ V1 的 `mounting.installed_joint_limits` 保存软件命令限位。偏航和大
 
 步数定义已由用户明确更正：**6 个完整步态周期**，即两组三脚各摆动落地一次算一个周期；不是总共只摆动落地 6 次。6 周期后，分组抬腿回中，以相同站立帧结束。
 
-详见 [demo 使用说明](../ros2_ws/src/hexapod_demo/README.md)。
+详见 [历史 Demo 使用说明](https://github.com/ZenghongyunZHY/hexapod/blob/043c4e55cfcf57e7dd6e03f4135246171c9dec67/ros2_ws/src/hexapod_demo/README.md)。
 
-真实只读通信诊断曾收到17只舵机的合法回包，缺ID7，后续查询又完整；程序已增加期限内的缺失ID定向补读。新版真实只读探测收到8259mV和全部18只位置。此结果只确认本次通信成功，不证明新v2站姿或步态已验证；详情见 [验证记录](fixed-demo-validation.md)。
+真实只读通信诊断曾收到17只舵机的合法回包，缺ID7，后续查询又完整；程序已增加期限内的缺失ID定向补读。新版真实只读探测收到8259mV和全部18只位置。此结果只确认本次通信成功，不证明新v2站姿或步态已验证；详情见 [历史验证记录](https://github.com/ZenghongyunZHY/hexapod/blob/043c4e55cfcf57e7dd6e03f4135246171c9dec67/docs/fixed-demo-validation.md)。
 
 ### 本次 demo 的电压阈值例外
 

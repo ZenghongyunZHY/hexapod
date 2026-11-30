@@ -7,6 +7,11 @@ hexapod_ws/build/
 hexapod_ws/install/
 hexapod_ws/log/
 
+# Local copy of the historical fixed-frame demo and its standalone records.
+/ros2_ws/src/hexapod_demo/
+/docs/fixed-demo-validation.md
+/outputs/fixed-demo-validation.json
+
 # Machine-specific editor and Raspberry Pi synchronization state.
 /.pi_sync_baseline.json
 **/.vscode/

@@ -2,7 +2,7 @@
 
 日期：2026-11-03。
 
-我将项目同步到 GitHub，请助手整理首次提交范围和忽略规则。当前开发工作区为 `hexapod_ws/`，根目录原有配置、物理文档和 `ros2_ws/src/hexapod_demo/` 保留为历史资料。
+我将项目同步到 GitHub，请助手整理首次提交范围和忽略规则。当前开发工作区为 `hexapod_ws/`，根目录原有配置和物理文档保留为历史资料。
 
 ## 提交范围
 
@@ -13,6 +13,7 @@
 
 ## 本机保留
 
+- 2026-11-30，我请助手把旧固定帧 Demo 的源码和独立验证记录移出 GitHub 主分支，本机副本仍可查阅。 [归档提交](https://github.com/ZenghongyunZHY/hexapod/tree/043c4e55cfcf57e7dd6e03f4135246171c9dec67/ros2_ws/src/hexapod_demo)
 - 两个工作区各自的 `build/`、`install/`、`log/` 和 Python 缓存。
 - `.pi_sync_baseline.json`：属于当前 Windows/Pi 配对的同步状态；克隆不能继承这台机器已完成同步的结论。
 - `.vscode/`：包含本机编译器路径、个人偏好和 Pi 任务，保留本地文件；克隆后按 `hexapod_ws/docs/windows-vscode-workflow.md` 配置。
