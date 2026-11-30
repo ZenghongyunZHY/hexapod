@@ -10,7 +10,7 @@
 
 ## 本地调试工具（2026-11-24）
 
-- Windows 操作台和 Pi 端接收操作台请求的 Python 管理脚本位于 `hexapod_remote/`，可按本地联调需要独立调整。该目录作为本地工具保留，不纳入 GitHub 项目。
+- Windows 操作台和 Pi 端 Python 管理与桥接脚本在独立的 `hexapod_remote/` 工具目录中维护。Windows 上该目录与 `hexapod/` 仓库并列，Pi 上为 `/home/hexapod/hexapod_remote/`。该目录用于本地联调，留在 GitHub 仓库之外。
 - Pi 端 Python 管理脚本与 V1 C++ 节点 `hexapod_command` 分属工具层和正式运行链路。工具调用 V1 的正式接口，核心节点仍遵循上述修改权限与原则。
 - 公开文档及导出文档的配图使用用户明确确认的 Pad 示意图或为本项目绘制的原创示意图。实拍照片、原舵机编号界面截图及来源未确认的原始配图仅作本机参考。
 

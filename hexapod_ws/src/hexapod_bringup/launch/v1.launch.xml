@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="hardware_config" description="Path to the V1 robot_hardware.json"/>
+  <arg name="standing_positions_file" description="Path to the JSON array of 18 standing positions in servo ID order"/>
+  <arg name="serial_port" description="Serial device path for the servo controller"/>
+  <arg name="namespace" default="/" description="Absolute ROS namespace for all three V1 nodes"/>
+  <arg name="params_file" default="-" description="Optional ROS parameter YAML file. A dash leaves node defaults in effect"/>
+  <executable cmd="$(find-pkg-prefix hexapod_bringup)/lib/hexapod_bringup/hexapod_launch $(var hardware_config) $(var standing_positions_file) $(var serial_port) $(var namespace) $(var params_file)"
+              name="hexapod_launch" output="screen" on_exit="shutdown"/>
+</launch>

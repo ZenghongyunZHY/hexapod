@@ -16,7 +16,7 @@
 - 两个工作区各自的 `build/`、`install/`、`log/` 和 Python 缓存。
 - `.pi_sync_baseline.json`：属于当前 Windows/Pi 配对的同步状态；克隆不能继承这台机器已完成同步的结论。
 - `.vscode/`：包含本机编译器路径、个人偏好和 Pi 任务，保留本地文件；克隆后按 `hexapod_ws/docs/windows-vscode-workflow.md` 配置。
-- `hexapod_remote/` 中的 Windows 操作台、Pi 端 Python 请求管理工具及其状态文件用于本地联调。
+- Windows 操作台、Pi 端 Python 请求管理工具及其状态文件位于仓库之外的 `hexapod_remote/`，用于本地联调。
 - `references/hardware/` 保留实拍照片、原舵机编号截图及原始标注资料。`outputs/` 下的 PNG 核对图和渲染预览保留在本机。
 - `references/cad/` 与 `references/datasheets/` 保留第三方原始资料。
 - 环境凭据文件、私钥和本机缓存。

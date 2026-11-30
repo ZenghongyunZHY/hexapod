@@ -2,7 +2,7 @@
 
 基于树莓派 4B、ROS 2 Jazzy 和 C++17 的六足机器人。Lm2 金属机架搭载 18 只幻尔 LX-225 总线舵机，树莓派通过串口控制板执行六腿运动学规划生成的目标。V1 在无 IMU 的条件下运行交替三脚步态。
 
-> **本地调试工具**  项目开发时使用的 Windows 控制台和树莓派 Python 桥接器位于 `hexapod_remote/`，仅用于本地联调，源码留在本机。V1 的三个 ROS 2 核心节点可独立运行。你可以按自己的需求实现外层控制程序，通过 `command_request` 或 `joy` 话题接入 `hexapod_command`。 [控制节点接口](hexapod_ws/src/hexapod_control/README.md#命令接收节点)
+> **仓库范围**  本项目提供统一的 ROS 2 启动入口和三个 C++ 节点，完成站姿验收、运动指令接收、步态规划与 18 轴串口执行。外层控制程序由使用者按需开发，例如手柄驱动、图形操作台或网络桥接器。项目开发时使用的 `hexapod_remote/` 是在仓库之外维护的本地联调工具。 [控制节点接口](hexapod_ws/src/hexapod_control/README.md#命令接收节点)
 
 ![六足机器人俯视原理图，标示机身坐标与交替支撑的两组三脚](docs/v1-schematic.svg)
 
@@ -25,7 +25,7 @@
 
 ## 软件结构
 
-运行链路由 `hexapod_command`、`hexapod_planner` 和 `hexapod_serial` 三个 ROS 2 节点组成。规划器把运动指令转换为 18 轴分段目标，串口节点回报站姿就绪和执行状态。
+`ros2 launch` 读取 `v1.launch.xml`，由 `hexapod_bringup` 的 C++ 启动器校验参数并启动三个独立进程。任一节点退出时，启动器会关闭并回收其余进程。三个节点的通信链路依次为 `hexapod_command`、`hexapod_planner` 和 `hexapod_serial`。规划器把运动指令转换为 18 轴分段目标，串口节点回报站姿就绪和执行状态。 [启动声明](hexapod_ws/src/hexapod_bringup/launch/v1.launch.xml) · [C++ 启动器](hexapod_ws/src/hexapod_bringup/src/hexapod_launch.cpp)
 
 | 软件包 | 职责 |
 | --- | --- |
@@ -33,7 +33,29 @@
 | [`hexapod_control`](hexapod_ws/src/hexapod_control/) | 命令接收、手柄速度映射、周期规划、停止和收脚。 |
 | [`hexapod_hardware`](hexapod_ws/src/hexapod_hardware/) | 控制板协议、串口调度、站姿回读和执行回报。 |
 | [`hexapod_interfaces`](hexapod_ws/src/hexapod_interfaces/) | ROS 2 命令、计划和状态消息。 |
-| [`hexapod_bringup`](hexapod_ws/src/hexapod_bringup/) | 三节点虚拟串口集成测试。 |
+| [`hexapod_bringup`](hexapod_ws/src/hexapod_bringup/) | ROS launch 入口、C++ 进程管理和三节点虚拟串口集成测试。 |
+
+## 移植配置与启动
+
+| 启动参数 | 移植时填写 |
+| --- | --- |
+| `hardware_config` | 机器人硬件 JSON 的路径。以仓库配置为模板，核对 18 个舵机 ID、关节方向与零位、机械限位、腿根安装变换、腿长及供电电压范围。几何长度用毫米，角度用度。 [硬件配置模板](hexapod_ws/config/robot_hardware.json) |
+| `standing_positions_file` | 名义站姿 JSON 的路径，包含按物理舵机 ID 1～18 排列的 18 个整数位置。示例是本项目机器的站姿，移植时填入自己的站姿。 [站姿示例](hexapod_ws/config/standing_positions.example.json) |
+| `serial_port` | Linux 上实际连接的控制板串口，运行用户需要有读写权限。现有后端使用幻尔总线舵机控制板协议和 9600、8N1。更换采用不同协议的控制板时，需要适配串口后端。 [串口节点说明](hexapod_ws/src/hexapod_hardware/README.md) |
+| `namespace`、`params_file` | 可选的绝对 ROS 命名空间和参数 YAML，默认使用 `/` 和节点自带参数。可在 YAML 中配置规划参数，以及手柄的轴编号、量程、方向、死区和停止键。`hardware_config`、`standing_positions`、`serial_port` 和 `mode` 由启动器统一设置，YAML 须省略这些键。 [命令与规划参数](hexapod_ws/src/hexapod_control/README.md) |
+
+在 Linux 上完成构建和安装后，从 `hexapod_ws/` 启动。以下命令中的站姿文件和串口路径应替换为实际配置。
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 launch hexapod_bringup v1.launch.xml \
+  hardware_config:="$PWD/config/robot_hardware.json" \
+  standing_positions_file:="$PWD/config/standing_positions.example.json" \
+  serial_port:=/dev/ttyS0
+```
+
+外层程序先调用 `transition_to_standing`，等 `standing_reference` 报告就绪，再向 `command_request` 发布 `MotionCommand`，或向 `joy` 发布手柄样本。外层也可订阅 `planner_status` 与 `execution_status` 跟踪执行。日常结束行走时发送 `MotionCommand.STOP` 并等待回站姿，`Ctrl+C` 用于退出整个进程组。使用命名空间时，上述接口位于对应命名空间内。ROS 侧须使用一致的发现环境和 `ROS_DOMAIN_ID`。 [消息与话题](hexapod_ws/src/hexapod_control/README.md#话题约定) · [站姿服务](hexapod_ws/src/hexapod_hardware/README.md)
 
 ## 构建与测试
 
@@ -45,7 +67,18 @@ cmake --build hexapod_ws/build/core --parallel 1
 ctest --test-dir hexapod_ws/build/core --output-on-failure
 ```
 
-完整 V1 使用 WSL 交叉编译 ARM64，在树莓派上生成 Jazzy 接口、单任务链接并安装。Windows 本地编辑入口为 `hexapod.code-workspace`。具体路径和构建约束见[双端工作流](hexapod_ws/docs/windows-vscode-workflow.md)。
+在具备足够构建内存的 Linux Jazzy 环境中，可从 `hexapod_ws/` 构建启动包及其工作区依赖。虚拟串口测试沿用安装后的 `ros2 launch` 入口。
+
+```bash
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-up-to hexapod_bringup --executor sequential \
+  --cmake-args "-Dnlohmann_json_DIR=$PWD/dependencies/json-3.11.3/cmake"
+source install/setup.bash
+colcon test --packages-select hexapod_bringup --executor sequential
+colcon test-result --verbose
+```
+
+本项目的低内存树莓派采用 WSL 交叉编译 ARM64，再在 Pi 上生成 Jazzy 接口、单任务链接并安装。Windows 本地编辑入口为 `hexapod.code-workspace`。 [双端工作流](hexapod_ws/docs/windows-vscode-workflow.md)
 
 ## 项目文档
 

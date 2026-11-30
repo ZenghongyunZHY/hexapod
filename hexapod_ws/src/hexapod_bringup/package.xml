@@ -2,13 +2,20 @@
 <package format="3">
   <name>hexapod_bringup</name>
   <version>0.1.0</version>
-  <description>Offline integration for the three hexapod runtime nodes.</description>
+  <description>V1 startup and offline integration for the three hexapod runtime nodes.</description>
   <maintainer email="hexapod@example.invalid">Hexapod</maintainer>
   <license>UNLICENSED</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>rcl_yaml_param_parser</depend>
+  <depend>rcutils</depend>
+  <build_depend>nlohmann-json-dev</build_depend>
   <exec_depend>hexapod_control</exec_depend>
   <exec_depend>hexapod_hardware</exec_depend>
-  <test_depend>ament_index_python</test_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>launch_xml</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
   <test_depend>hexapod_interfaces</test_depend>
   <test_depend>rclpy</test_depend>
   <test_depend>sensor_msgs</test_depend>

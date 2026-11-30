@@ -1,18 +1,19 @@
-"""Offline V1 integration with all three ROS nodes and a private virtual UART."""
+"""Offline V1 public launch integration with a private virtual UART."""
 
 from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+import re
 import select
+import signal
 import struct
 import subprocess
 import sys
-from tempfile import TemporaryFile
+from tempfile import TemporaryDirectory, TemporaryFile
 import time
 from uuid import uuid4
 
-from ament_index_python.packages import get_package_prefix
 from hexapod_interfaces.msg import ExecutionStatus, MotionCommand, PlannerStatus, ServoPlan, StandingReference
 import rclpy
 from rclpy.clock import Clock, ClockType
@@ -25,6 +26,7 @@ STANDING = [500, 540, 210] * 3 + [500, 460, 790] * 3
 STANDING_MS = 2000
 SERVO_IDS = tuple(range(1, 19))
 HEADER = b"\x55\x55"
+RUNTIME_NODES = {"hexapod_command", "hexapod_planner", "hexapod_serial"}
 
 
 class VirtualBoard:
@@ -38,6 +40,7 @@ class VirtualBoard:
         self.yaw_offset = 40
         self.moves = []
         self.readbacks = []
+        self.packet_count = 0
 
     def respond(self, opcode, payload):
         os.write(self.master, HEADER + bytes((len(payload) + 2, opcode)) + payload)
@@ -53,6 +56,7 @@ class VirtualBoard:
                 break
             opcode, payload = self.buffer[3], bytes(self.buffer[4:size])
             del self.buffer[:size]
+            self.packet_count += 1
             if opcode == 15:
                 assert not payload
                 self.respond(opcode, struct.pack("<H", 7400))
@@ -70,16 +74,6 @@ class VirtualBoard:
                 self.moves.append((time.monotonic(), duration, self.positions))
             else:
                 raise AssertionError(f"Unexpected UART request: {opcode}")
-
-
-def stop_process(child):
-    if child.poll() is None:
-        child.terminate()
-        try:
-            child.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            child.kill()
-            child.wait()
 
 
 def stamp_key(stamp):
@@ -155,7 +149,7 @@ def exercise_stop(graph, plan):
     cycle_ends = [i + 1 for i, segment in enumerate(plan.segments) if segment.walking_cycle_end]
     assert len(cycle_ends) == 2
     prefix_length = cycle_ends[0]
-    assert prefix_length > 1
+    assert [s.move_duration_ms for s in plan.segments[:prefix_length]] == ([600] + [360] * 5) * 2
 
     graph.command(MotionCommand.STOP)
     interrupted = graph.wait(lambda: graph.execution(plan.plan_id, ExecutionStatus.INTERRUPTED),
@@ -261,8 +255,110 @@ def exercise(graph):
     print("V1: STOP completed one walking cycle, then recovered to standing after the last walking action")
 
 
+def launch_args(hardware_config, standing_file, device, namespace, params_file):
+    return ["ros2", "launch", "hexapod_bringup", "v1.launch.xml",
+            f"hardware_config:={hardware_config}", f"standing_positions_file:={standing_file}",
+            f"serial_port:={device}", f"namespace:={namespace}", f"params_file:={params_file}"]
+
+
+def active_runtime_nodes(observer, namespace):
+    return {name for name, found_namespace in observer.get_node_names_and_namespaces()
+            if found_namespace == namespace and name in RUNTIME_NODES}
+
+
+def assert_runtime_stopped(observer, namespace):
+    # On Linux, check processes as well as discovery. A node can die before being discovered.
+    ros_remap = f"__ns:={namespace}".encode()
+    runtime_names = {name.encode() for name in RUNTIME_NODES}
+    for cmdline in Path("/proc").glob("[0-9]*/cmdline"):
+        try:
+            args = cmdline.read_bytes().split(b"\0")
+        except OSError:
+            continue
+        assert args[0].rsplit(b"/", 1)[-1] not in runtime_names or ros_remap not in args, cmdline
+
+    deadline = time.monotonic() + 5
+    while active_runtime_nodes(observer, namespace) and time.monotonic() < deadline:
+        rclpy.spin_once(observer, timeout_sec=0.1)
+    assert not active_runtime_nodes(observer, namespace), "runtime nodes remained after launch shutdown"
+
+
+def finish_launch(process):
+    process.send_signal(signal.SIGINT)
+    try:
+        return process.wait(timeout=12)
+    except subprocess.TimeoutExpired:
+        # The wrapper was started in an isolated session, separate from any operator process.
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+        raise
+
+
+def startup_failure(args):
+    with subprocess.Popen(args, stdin=subprocess.DEVNULL, start_new_session=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as child:
+        try:
+            log, _ = child.communicate(timeout=12)
+        finally:
+            if child.poll() is None:
+                finish_launch(child)
+    # The launch wrapper may exit cleanly after reporting the supervisor's startup failure.
+    assert child.returncode != 0 or re.search(r"exit code [1-9]\d*", log), log
+    return log
+
+
+def check_invalid_standing(config, invalid, namespace, params):
+    with ExitStack() as stack:
+        board = VirtualBoard(stack)
+        startup_failure(launch_args(config, invalid, board.device, namespace, params))
+        board.poll()
+        assert board.packet_count == 0 and not board.buffer
+    print("V1: invalid standing JSON aborted the public launch before any UART packet")
+
+
+def write_params(path, node_parameters):
+    lines = []
+    for selector, parameters in node_parameters.items():
+        lines.extend((f"{selector}:", "  ros__parameters:"))
+        lines.extend(f"    {key}: {json.dumps(value)}" for key, value in parameters.items())
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def check_reserved_parameters(observer, config, standing, namespace, params):
+    missing = str(params.parent / "unused input")
+    cases = (
+        ("/**", "hardware_config", missing),
+        (f"{namespace}/hexapod_planner", "standing_positions", [500] * 18),
+        ("/OtherNamespace/hexapod_serial", "serial_port", missing),
+        ("/**", "mode", "probe"),
+    )
+    with ExitStack() as stack:
+        board = VirtualBoard(stack)
+        args = launch_args(config, standing, board.device, namespace, params)
+        for selector, name, value in cases:
+            write_params(params, {selector: {name: value}})
+            log = startup_failure(args)
+            assert f"Parameter {name} is reserved by the V1 launcher" in log, log
+            assert_runtime_stopped(observer, namespace)
+            board.poll()
+            assert board.packet_count == 0 and not board.buffer
+    print("V1: reserved parameters in wildcard and specific YAML selectors fail before UART I/O")
+
+
+def check_failed_node(observer, config, standing, namespace, params):
+    write_params(params, {f"{namespace}/hexapod_planner": {"cycle_period_s": 0.0}})
+    with ExitStack() as stack:
+        board = VirtualBoard(stack)
+        log = startup_failure(launch_args(config, standing, board.device, namespace, params))
+        assert "hexapod_launch: hexapod_planner exited with status " in log, log
+        assert_runtime_stopped(observer, namespace)
+        board.poll()
+        assert not board.moves
+    print("V1: planner startup failure closed the public launch and stopped the other nodes")
+
+
 def main():
-    config = str(Path(sys.argv[1]).resolve(strict=True))
+    original_config = Path(sys.argv[1]).resolve(strict=True)
     os.environ["ROS_DOMAIN_ID"] = str(100 + os.getpid() % 100)
     os.environ["ROS_AUTOMATIC_DISCOVERY_RANGE"] = "LOCALHOST"
     os.environ.pop("ROS_STATIC_PEERS", None)
@@ -271,34 +367,46 @@ def main():
     observer = rclpy.create_node("v1_observer", namespace=namespace)
     try:
         with ExitStack() as stack:
+            directory = Path(stack.enter_context(TemporaryDirectory(prefix="hexapod V1 launch ")))
+            config = directory / "hardware config.json"
+            config.write_bytes(original_config.read_bytes())
+            standing = directory / "standing positions.json"
+            standing.write_text(json.dumps(STANDING), encoding="utf-8")
+            invalid = directory / "invalid standing positions.json"
+            invalid.write_text(json.dumps(STANDING[:-1]), encoding="utf-8")
+            params = directory / "planner parameters.yaml"
+            calibration = {"cycle_period_s": 4.8, "stance_ratio": 0.625,
+                           "double_support_intervals": 1, "swing_intervals": 5,
+                           "lift_height_m": 0.003, "outward_offset_m": 0.0,
+                           "recovery_lift_height_m": 0.003, "plan_lead_ms": 650,
+                           "linear_step_m_s": 0.0015}
+            write_params(params, {f"{namespace}/hexapod_planner": calibration})
+            check_invalid_standing(config, invalid, namespace, params)
+            check_reserved_parameters(observer, config, standing, namespace + "_reserved",
+                                      directory / "reserved parameters.yaml")
+            check_failed_node(observer, config, standing, namespace + "_planner_failure",
+                              directory / "invalid cycle parameters.yaml")
+
             board = VirtualBoard(stack)
-            children, logs = {}, {}
-            for package, name, parameters in (
-                ("hexapod_control", "hexapod_command", {}),
-                ("hexapod_control", "hexapod_planner",
-                 {"hardware_config": config, "standing_positions": STANDING, "cycle_period_s": 4.8,
-                  "stance_ratio": 0.625, "double_support_intervals": 1, "swing_intervals": 5,
-                  "lift_height_m": 0.003, "outward_offset_m": 0.0, "recovery_lift_height_m": 0.003,
-                  "plan_lead_ms": 650, "linear_step_m_s": 0.0015}),
-                ("hexapod_hardware", "hexapod_serial",
-                 {"hardware_config": config, "standing_positions": STANDING,
-                  "serial_port": board.device}),
-            ):
-                executable = Path(get_package_prefix(package), "lib", package, name).resolve(strict=True)
-                args = [str(executable), "--ros-args", "-r", "__ns:=" + namespace]
-                for key, value in parameters.items():
-                    args.extend(("-p", f"{key}:={json.dumps(value)}"))
-                log = stack.enter_context(TemporaryFile(mode="w+t", encoding="utf-8", errors="replace"))
-                logs[name] = log
-                children[name] = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
-                stack.callback(stop_process, children[name])
+            log = stack.enter_context(TemporaryFile(mode="w+t", encoding="utf-8", errors="replace"))
+            args = launch_args(config, standing, board.device, namespace, params)
+            launch = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                      start_new_session=True)
             try:
-                exercise(Graph(observer, board, children))
+                graph = Graph(observer, board, {"V1 launcher": launch})
+                graph.wait(lambda: active_runtime_nodes(observer, namespace) == RUNTIME_NODES,
+                           "all three namespaced V1 runtime nodes")
+                exercise(graph)
+                assert finish_launch(launch) in (0, -signal.SIGINT, 128 + signal.SIGINT)
+                assert_runtime_stopped(observer, namespace)
+                print("V1: exiting the public launch shut down all three runtime nodes")
             except Exception:
-                for name, log in logs.items():
-                    log.seek(0)
-                    print(f"{name}:\n{log.read()}", file=sys.stderr)
+                log.seek(0)
+                print(f"V1 launch:\n{log.read()}", file=sys.stderr)
                 raise
+            finally:
+                if launch.poll() is None:
+                    finish_launch(launch)
     finally:
         observer.destroy_node()
         rclpy.shutdown()
