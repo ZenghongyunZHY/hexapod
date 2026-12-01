@@ -1,95 +1,255 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="764" viewBox="0 0 1000 764" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="860" viewBox="0 0 1000 860" role="img" aria-labelledby="title description">
   <title id="title">V1 单腿几何与屈膝站姿</title>
-  <desc id="description">三段理想腿长、第二段的舵机轴距组成和屈膝站姿。数值来自 CAD 理想模型，图形和站姿角度仅作示意。</desc>
+  <desc id="description">三段理想腿长（L2=42.00 mm、2×L1+d=74.20 mm、L3=112.53 mm）、第二段双舵机轴距组成（L1=30.50 mm、d=13.20 mm）和屈膝站姿侧视示意。数值来自 CAD 理想模型，非实测值。</desc>
   <defs>
-    <marker id="dim-arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M0 0 8 4 0 8Z" fill="#526c7e"/>
+    <pattern id="minor-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#dde7ef"/>
+    </pattern>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f4f8fb"/>
+    </linearGradient>
+    <linearGradient id="servo-body" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#edf4fb"/>
+      <stop offset="100%" stop-color="#d5e4f3"/>
+    </linearGradient>
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#102a43" flood-opacity="0.06"/>
+    </filter>
+    <marker id="dim-arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 7.5 4 L 0 7 L 1.8 4 Z" fill="#486581"/>
+    </marker>
+    <marker id="dir-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 4 L 0 7 L 2 4 Z" fill="#486581"/>
     </marker>
     <style>
-      text { font-family: system-ui, "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif; fill: #203c50; }
-      .heading { font-size: 30px; font-weight: 700; }
-      .panel-title { font-size: 20px; font-weight: 700; }
-      .label { font-size: 17px; }
-      .note { font-size: 16px; fill: #526c7e; }
-      .joint { fill: #fff; stroke: #284758; stroke-width: 3; }
-      .link { fill: none; stroke-width: 9; stroke-linecap: round; }
-      .dim { fill: none; stroke: #526c7e; stroke-width: 1.5; marker-start: url(#dim-arrow); marker-end: url(#dim-arrow); }
-      .tick { stroke: #9bafb9; stroke-width: 1.3; }
+      text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #102a43; }
+      .heading { font-size: 27px; font-weight: 700; letter-spacing: 0.4px; }
+      .subhead { font-size: 14.5px; fill: #526b80; }
+      .panel-title { font-size: 18px; font-weight: 700; fill: #102a43; }
+      .panel-badge { font-size: 12.5px; font-weight: 600; fill: #486581; }
+      .label { font-size: 14.5px; font-weight: 600; fill: #1d3d57; }
+      .dim-text { font-size: 14.5px; font-weight: 700; fill: #102a43; font-variant-numeric: tabular-nums; }
+      .note { font-size: 13.5px; fill: #526b80; }
+      .dim { fill: none; stroke: #486581; stroke-width: 1.5; marker-start: url(#dim-arrow); marker-end: url(#dim-arrow); }
+      .tick { stroke: #9fb3c4; stroke-width: 1.25; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="998" height="762" rx="23" fill="#f5f9fc" stroke="#dce6ed" stroke-width="2"/>
-  <text class="heading" x="42" y="49">V1 单腿几何与屈膝站姿</text>
-  <text class="note" x="43" y="78">运动学原理示意 · CAD 理想尺寸，单位 mm</text>
+  <!-- Outer studio frame -->
+  <rect x="1" y="1" width="998" height="858" rx="20" fill="url(#bg-grad)" stroke="#d6e2ec" stroke-width="1.8"/>
 
-  <g id="unfolded-leg">
-    <rect x="32" y="102" width="936" height="204" rx="15" fill="#fff" stroke="#dce6ed"/>
-    <text class="panel-title" x="57" y="137">水平展开零位</text>
-    <text class="note" x="943" y="137" text-anchor="end">舵机位置 500</text>
-    <path d="M72 207h113" stroke="#8ba2af" stroke-width="3" stroke-dasharray="7 6"/>
-    <path class="link" d="M185 207h140" stroke="#007b78"/>
-    <path class="link" d="M325 207h233" stroke="#315c91"/>
-    <path class="link" d="M558 207h327" stroke="#aa581f"/>
-    <circle cx="72" cy="207" r="5" fill="#526c7e"/>
-    <circle class="joint" cx="185" cy="207" r="8"/>
-    <circle class="joint" cx="325" cy="207" r="8"/>
-    <circle class="joint" cx="558" cy="207" r="8"/>
-    <circle cx="885" cy="207" r="7" fill="#aa581f"/>
-    <g class="label" text-anchor="middle">
-      <text x="185" y="183">第一轴 · 偏航</text>
-      <text x="325" y="183">第二轴 · 大腿</text>
-      <text x="558" y="183">第三轴 · 膝</text>
-      <text x="885" y="183">金属脚端</text>
-    </g>
-    <text class="note" x="66" y="233">固定安装变换</text>
-    <path class="tick" d="M185 227v28m140-28v28m233-28v28m327-28v28"/>
-    <path class="dim" d="M192 251h126"/>
-    <path class="dim" d="M332 251h219"/>
-    <path class="dim" d="M565 251h313"/>
-    <g class="label" text-anchor="middle">
-      <text x="255" y="280">L2 = 42.00</text>
-      <text x="441" y="280">2 × L1 + d = 74.20</text>
-      <text x="721" y="280">L3 = 112.53</text>
-    </g>
+  <!-- Header -->
+  <text x="38" y="46" class="heading">V1 单腿几何与屈膝站姿</text>
+  <text x="38" y="72" class="subhead">运动学原理示意 · Lm2 商家 STEP 装配体推导的 CAD 理想尺寸（单位：mm，非实测值）</text>
+
+  <!-- ==================== PANEL 1: UNFOLDED ZERO POSE ==================== -->
+  <g id="unfolded-leg" filter="url(#card-shadow)">
+    <rect x="30" y="94" width="940" height="232" rx="14" fill="#ffffff" stroke="#dce6ef" stroke-width="1.3"/>
+    <rect x="30" y="94" width="940" height="232" rx="14" fill="url(#minor-grid)" opacity="0.65"/>
+
+    <text x="54" y="128" class="panel-title">1. 水平展开零位（全长 228.73 mm）</text>
+    <rect x="748" y="109" width="200" height="26" rx="13" fill="#eef5fa" stroke="#cfe0ee"/>
+    <text x="848" y="127" text-anchor="middle" class="panel-badge">舵机位置 500 · q₁ = q₂ = q₃ = 0°</text>
+
+    <!-- Body origin stub & fixed transform -->
+    <rect x="54" y="191" width="38" height="34" rx="5" fill="#e6eff6" stroke="#7d96ab" stroke-width="1.8"/>
+    <circle cx="88.0" cy="208.0" r="4.5" fill="#334e68"/>
+    <line x1="93.0" y1="208.0" x2="200.0" y2="208.0" stroke="#6c859a" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#dir-arrow)"/>
+    <text x="148" y="238" text-anchor="middle" class="note">固定安装变换</text>
+    <text x="148" y="255" text-anchor="middle" class="note" style="font-size:12px;">body_to_first_axis</text>
+    <text x="73" y="182" text-anchor="middle" class="note">机身中心</text>
+
+    <!-- Three proportional links -->
+    <polygon points="212.0,215.5 332.1,214.8 332.1,201.2 212.0,200.5" fill="#dff4f3" stroke="#0d8a86" stroke-width="2.2" stroke-linejoin="round"/>
+    <polygon points="332.1,215.0 544.3,214.0 544.3,202.0 332.1,201.0" fill="#e6f0fa" stroke="#25588a" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="344.1" y1="208.0" x2="532.3" y2="208.0" stroke="#25588a" stroke-width="1.5" stroke-opacity="0.4" stroke-dasharray="4 4"/>
+    <polygon points="544.3,214.2 866.2,210.4 866.2,205.6 544.3,201.8" fill="#fceae0" stroke="#c85a1c" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="556.3" y1="208.0" x2="858.2" y2="208.0" stroke="#c85a1c" stroke-width="1.5" stroke-opacity="0.45"/>
+
+    <!-- Joints & metal foot end -->
+    <circle cx="212.0" cy="208.0" r="9.5" fill="#ffffff" stroke="#1f486c" stroke-width="3"/>
+    <circle cx="212.0" cy="208.0" r="3" fill="#1f486c"/>
+    <circle cx="332.1" cy="208.0" r="9" fill="#ffffff" stroke="#0d8a86" stroke-width="3"/>
+    <circle cx="332.1" cy="208.0" r="2.8" fill="#0d8a86"/>
+    <circle cx="544.3" cy="208.0" r="9" fill="#ffffff" stroke="#25588a" stroke-width="3"/>
+    <circle cx="544.3" cy="208.0" r="2.8" fill="#25588a"/>
+    <circle cx="866.2" cy="208.0" r="5.5" fill="#c85a1c" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Axis labels above -->
+    <text x="212.0" y="176" text-anchor="middle" class="label">第一轴 · 偏航</text>
+    <text x="212.0" y="192" text-anchor="middle" class="note" style="font-size:12px;">(+Z 轴)</text>
+    <text x="332.1" y="176" text-anchor="middle" class="label">第二轴 · 大腿</text>
+    <text x="332.1" y="192" text-anchor="middle" class="note" style="font-size:12px;">(−X 轴)</text>
+    <text x="544.3" y="176" text-anchor="middle" class="label">第三轴 · 膝</text>
+    <text x="544.3" y="192" text-anchor="middle" class="note" style="font-size:12px;">(−X 相对角)</text>
+    <text x="866.2" y="176" text-anchor="middle" class="label" style="fill:#9c4110;">金属脚端</text>
+    <text x="866.2" y="192" text-anchor="middle" class="note" style="font-size:12px;">无胶垫 · 沿局部 −Y</text>
+
+    <!-- CAD dimensions below -->
+    <path class="tick" d="M 212.0 224 V 270 M 332.1 224 V 270 M 544.3 224 V 270 M 866.2 224 V 270"/>
+    <line class="dim" x1="217.0" y1="258" x2="327.1" y2="258"/>
+    <line class="dim" x1="337.1" y1="258" x2="539.3" y2="258"/>
+    <line class="dim" x1="549.3" y1="258" x2="861.2" y2="258"/>
+
+    <text x="272.1" y="286" text-anchor="middle" class="dim-text" style="fill:#095e5b;">L2 = 42.00</text>
+    <text x="272.1" y="304" text-anchor="middle" class="note" style="font-size:12px;">第一段腿长</text>
+    <text x="438.2" y="286" text-anchor="middle" class="dim-text" style="fill:#1c456e;">2 × L1 + d = 74.20</text>
+    <text x="438.2" y="304" text-anchor="middle" class="note" style="font-size:12px;">第二段腿长</text>
+    <text x="705.2" y="286" text-anchor="middle" class="dim-text" style="fill:#9c4110;">L3 = 112.53</text>
+    <text x="705.2" y="304" text-anchor="middle" class="note" style="font-size:12px;">第三段金属腿长（触点模长）</text>
   </g>
 
-  <g id="second-link">
-    <rect x="32" y="322" width="936" height="175" rx="15" fill="#fff" stroke="#dce6ed"/>
-    <text class="panel-title" x="57" y="357">第二段轴距的组成</text>
-    <rect x="245" y="381" width="190" height="36" rx="5" fill="#e0ebf6" stroke="#315c91" stroke-width="2"/>
-    <rect x="565" y="381" width="190" height="36" rx="5" fill="#e0ebf6" stroke="#315c91" stroke-width="2"/>
-    <path d="M435 399h130" stroke="#8ba2af" stroke-width="2" stroke-dasharray="6 5"/>
-    <circle class="joint" cx="245" cy="399" r="7"/>
-    <circle class="joint" cx="755" cy="399" r="7"/>
-    <text class="note" x="217" y="405" text-anchor="end">第二轴</text>
-    <text class="note" x="783" y="405">第三轴</text>
-    <path class="tick" d="M245 423v24m190-24v24m130-24v24m190-24v24"/>
-    <path class="dim" d="M252 443h176"/>
-    <path class="dim" d="M442 443h116"/>
-    <path class="dim" d="M572 443h176"/>
-    <g class="label" text-anchor="middle">
-      <text x="340" y="472">L1 = 30.50</text>
-      <text x="500" y="472">d = 13.20</text>
-      <text x="660" y="472">L1 = 30.50</text>
-    </g>
+  <!-- ==================== PANEL 2: SECOND LINK COMPOSITION ==================== -->
+  <g id="second-link" filter="url(#card-shadow)">
+    <rect x="30" y="344" width="940" height="198" rx="14" fill="#ffffff" stroke="#dce6ef" stroke-width="1.3"/>
+    <rect x="30" y="344" width="940" height="198" rx="14" fill="url(#minor-grid)" opacity="0.65"/>
+
+    <text x="54" y="378" class="panel-title">2. 第二段轴距的组成（相向双舵机 + 三孔连接跨度）</text>
+    <rect x="748" y="359" width="200" height="26" rx="13" fill="#eef5fa" stroke="#cfe0ee"/>
+    <text x="848" y="377" text-anchor="middle" class="panel-badge">2 × 30.50 + 13.20 = 74.20</text>
+
+    <!-- Connector plate spanning gap d (3-hole bracket) -->
+    <rect x="430.5" y="416.0" width="139.0" height="32" rx="5" fill="#f1f5f9" stroke="#7d96ab" stroke-width="1.8"/>
+    <circle cx="478.0" cy="432.0" r="3.6" fill="#ffffff" stroke="#5c768d" stroke-width="1.5"/>
+    <circle cx="500.0" cy="432.0" r="3.6" fill="#ffffff" stroke="#5c768d" stroke-width="1.5"/>
+    <circle cx="522.0" cy="432.0" r="3.6" fill="#ffffff" stroke="#5c768d" stroke-width="1.5"/>
+
+    <!-- Left LX-225 servo housing -->
+    <rect x="204.9" y="408.0" width="247.6" height="48" rx="7" fill="url(#servo-body)" stroke="#25588a" stroke-width="2.2"/>
+    <line x1="264.9" y1="408.0" x2="264.9" y2="456.0" stroke="#9db9d6" stroke-width="1.2"/>
+    <text x="354.7" y="437.0" text-anchor="middle" class="note" style="fill:#1c456e;font-weight:600;">LX-225 舵机壳体</text>
+
+    <!-- Right LX-225 servo housing (mirrored) -->
+    <rect x="547.5" y="408.0" width="247.6" height="48" rx="7" fill="url(#servo-body)" stroke="#25588a" stroke-width="2.2"/>
+    <line x1="735.1" y1="408.0" x2="735.1" y2="456.0" stroke="#9db9d6" stroke-width="1.2"/>
+    <text x="645.3" y="437.0" text-anchor="middle" class="note" style="fill:#1c456e;font-weight:600;">LX-225 舵机壳体</text>
+
+    <!-- Output shaft horns at 2nd and 3rd axes -->
+    <circle cx="232.9" cy="432.0" r="12" fill="#ffffff" stroke="#0d8a86" stroke-width="2.8"/>
+    <circle cx="232.9" cy="432.0" r="4" fill="#0d8a86"/>
+    <circle cx="767.1" cy="432.0" r="12" fill="#ffffff" stroke="#25588a" stroke-width="2.8"/>
+    <circle cx="767.1" cy="432.0" r="4" fill="#25588a"/>
+
+    <text x="188.9" y="437.0" text-anchor="end" class="label">第二轴（大腿）</text>
+    <text x="811.1" y="437.0" text-anchor="start" class="label">第三轴（膝）</text>
+
+    <!-- Dimensions below -->
+    <path class="tick" d="M 232.9 460.0 V 496 M 452.5 460.0 V 496 M 547.5 460.0 V 496 M 767.1 460.0 V 496"/>
+    <line class="dim" x1="237.9" y1="485" x2="447.5" y2="485"/>
+    <line class="dim" x1="457.5" y1="485" x2="542.5" y2="485"/>
+    <line class="dim" x1="552.5" y1="485" x2="762.1" y2="485"/>
+
+    <text x="342.7" y="514" text-anchor="middle" class="dim-text">L1 = 30.50</text>
+    <text x="500.0" y="514" text-anchor="middle" class="dim-text" style="fill:#9c4110;">d = 13.20</text>
+    <text x="500.0" y="531" text-anchor="middle" class="note" style="font-size:12px;">三孔跨度间隙</text>
+    <text x="657.3" y="514" text-anchor="middle" class="dim-text">L1 = 30.50</text>
   </g>
 
-  <g id="standing-pose">
-    <rect x="32" y="513" width="936" height="220" rx="15" fill="#fff" stroke="#dce6ed"/>
-    <text class="panel-title" x="57" y="548">屈膝站姿侧视</text>
-    <text class="note" x="943" y="548" text-anchor="end">角度和比例仅用于说明姿态</text>
-    <rect x="143" y="605" width="104" height="28" rx="6" fill="#e7eff4" stroke="#8ba2af" stroke-width="2"/>
-    <text class="note" x="195" y="594" text-anchor="middle">机身</text>
-    <path class="link" d="M247 619h122" stroke="#007b78"/>
-    <path class="link" d="M369 619 568 573" stroke="#315c91"/>
-    <path class="link" d="M568 573 746 691" stroke="#aa581f"/>
-    <path d="M132 691h710" stroke="#8ba2af" stroke-width="1.7" stroke-dasharray="6 5"/>
-    <circle class="joint" cx="247" cy="619" r="8"/>
-    <circle class="joint" cx="369" cy="619" r="8"/>
-    <circle class="joint" cx="568" cy="573" r="8"/>
-    <circle cx="746" cy="691" r="6" fill="#aa581f"/>
-    <text class="label" x="460" y="580" text-anchor="middle">大腿上抬</text>
-    <text class="label" x="699" y="604">小腿斜向落地</text>
-    <text class="note" x="763" y="716">金属脚端</text>
+  <!-- ==================== PANEL 3: STANDING CROUCH SIDE VIEW ==================== -->
+  <g id="standing-pose" filter="url(#card-shadow)">
+    <rect x="30" y="560" width="940" height="272" rx="14" fill="#ffffff" stroke="#dce6ef" stroke-width="1.3"/>
+    <rect x="30" y="560" width="940" height="272" rx="14" fill="url(#minor-grid)" opacity="0.65"/>
+
+    <text x="54" y="594" class="panel-title">3. 屈膝站姿侧视</text>
+    <rect x="650" y="575" width="298" height="26" rx="13" fill="#eef5fa" stroke="#cfe0ee"/>
+    <text x="799" y="593" text-anchor="middle" class="panel-badge">按示例站姿示意（q₂ = +9.6°，q₃ = −69.6°）</text>
+
+    <!-- Ground reference line + hatching -->
+    <line x1="132" y1="788.9" x2="868" y2="788.9" stroke="#6c859a" stroke-width="2"/>
+    <g id="ground-hatch">
+      <line x1="148" y1="788.9" x2="138" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="164" y1="788.9" x2="154" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="180" y1="788.9" x2="170" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="196" y1="788.9" x2="186" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="212" y1="788.9" x2="202" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="228" y1="788.9" x2="218" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="244" y1="788.9" x2="234" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="260" y1="788.9" x2="250" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="276" y1="788.9" x2="266" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="292" y1="788.9" x2="282" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="308" y1="788.9" x2="298" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="324" y1="788.9" x2="314" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="340" y1="788.9" x2="330" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="356" y1="788.9" x2="346" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="372" y1="788.9" x2="362" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="388" y1="788.9" x2="378" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="404" y1="788.9" x2="394" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="420" y1="788.9" x2="410" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="436" y1="788.9" x2="426" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="452" y1="788.9" x2="442" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="468" y1="788.9" x2="458" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="484" y1="788.9" x2="474" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="500" y1="788.9" x2="490" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="516" y1="788.9" x2="506" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="532" y1="788.9" x2="522" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="548" y1="788.9" x2="538" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="564" y1="788.9" x2="554" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="580" y1="788.9" x2="570" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="596" y1="788.9" x2="586" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="612" y1="788.9" x2="602" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="628" y1="788.9" x2="618" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="644" y1="788.9" x2="634" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="660" y1="788.9" x2="650" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="676" y1="788.9" x2="666" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="692" y1="788.9" x2="682" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="708" y1="788.9" x2="698" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="724" y1="788.9" x2="714" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="740" y1="788.9" x2="730" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="756" y1="788.9" x2="746" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="772" y1="788.9" x2="762" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="788" y1="788.9" x2="778" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="804" y1="788.9" x2="794" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="820" y1="788.9" x2="810" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="836" y1="788.9" x2="826" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+      <line x1="852" y1="788.9" x2="842" y2="798.9" stroke="#9db2c2" stroke-width="1.3"/>
+    </g>
+    <text x="142" y="780.9" class="note" style="font-size:12.5px;">理想水平参考地面</text>
+
+    <!-- Chassis side silhouette (upper & lower plate + standoffs, root centered at z = +21 mm) -->
+    <rect x="170" y="606.7" width="160" height="8" rx="2.5" fill="#dce7f0" stroke="#5c768d" stroke-width="1.6"/>
+    <rect x="170" y="677.3" width="160" height="8" rx="2.5" fill="#c7d8e6" stroke="#486581" stroke-width="1.8"/>
+    <rect x="192" y="614.7" width="8" height="62.6" fill="#9fb3c4"/>
+    <rect x="300" y="614.7" width="8" height="62.6" fill="#9fb3c4"/>
+    <rect x="318" y="630.0" width="14" height="32" rx="3" fill="#e6eff6" stroke="#5c768d" stroke-width="1.4"/>
+    <text x="250" y="597.7" text-anchor="middle" class="label">机身侧视</text>
+    <text x="250" y="703.3" text-anchor="middle" class="note" style="font-size:12px;">底层板中面（z = 0，腿根 z = +21 mm）</text>
+
+    <!-- Reference dashed lines for angles -->
+    <line x1="408.6" y1="646.0" x2="500.6" y2="646.0" stroke="#7d96ab" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <line x1="531.5" y1="625.2" x2="604.4" y2="612.9" stroke="#7d96ab" stroke-width="1.4" stroke-dasharray="5 4"/>
+
+    <!-- Angle arcs -->
+    <path d="M 484.6 646.0 A 76.0 76.0 0 0 0 483.5 633.3" fill="none" stroke="#25588a" stroke-width="2"/>
+    <path d="M 578.8 617.2 A 48.0 48.0 0 0 1 555.5 666.8" fill="none" stroke="#c85a1c" stroke-width="2"/>
+
+    <!-- Three links in standing crouch -->
+    <polygon points="338.0,653.2 408.6,652.6 408.6,639.4 338.0,638.8" fill="#dff4f3" stroke="#0d8a86" stroke-width="2.2" stroke-linejoin="round"/>
+    <polygon points="409.7,652.7 532.4,630.9 530.5,619.5 407.4,639.3" fill="#e6f0fa" stroke="#25588a" stroke-width="2.2" stroke-linejoin="round"/>
+    <polygon points="526.3,628.2 624.0,790.1 628.0,787.8 536.7,622.2" fill="#fceae0" stroke="#c85a1c" stroke-width="2.2" stroke-linejoin="round"/>
+
+    <!-- Joints & foot contact -->
+    <circle cx="338.0" cy="646.0" r="8.5" fill="#ffffff" stroke="#1f486c" stroke-width="2.8"/>
+    <circle cx="338.0" cy="646.0" r="2.6" fill="#1f486c"/>
+    <circle cx="408.6" cy="646.0" r="8.5" fill="#ffffff" stroke="#0d8a86" stroke-width="2.8"/>
+    <circle cx="408.6" cy="646.0" r="2.6" fill="#0d8a86"/>
+    <circle cx="531.5" cy="625.2" r="8.5" fill="#ffffff" stroke="#25588a" stroke-width="2.8"/>
+    <circle cx="531.5" cy="625.2" r="2.6" fill="#25588a"/>
+    <circle cx="626.0" cy="788.9" r="5.5" fill="#c85a1c" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Standing pose callouts -->
+    <text x="464.0" y="615.2" text-anchor="middle" class="label" style="fill:#1c456e;">大腿上抬（q₂ &gt; 0）</text>
+    <text x="593.5" y="643.2" text-anchor="start" class="label" style="fill:#9c4110;">膝相对下折（q₃ &lt; 0）</text>
+    <text x="608.7" y="719.1" text-anchor="start" class="note">小腿斜向落地（绝对俯仰 q₂ + q₃）</text>
+    <text x="640.0" y="780.9" text-anchor="start" class="label" style="fill:#9c4110;">金属脚端触点</text>
+
+    <!-- Local Z / -Y triad on right -->
+    <g transform="translate(854, 672)">
+      <line x1="0" y1="28" x2="0" y2="-16" stroke="#486581" stroke-width="1.8" marker-end="url(#dir-arrow)"/>
+      <line x1="0" y1="28" x2="44" y2="28" stroke="#486581" stroke-width="1.8" marker-end="url(#dir-arrow)"/>
+      <circle cx="0" cy="28" r="3" fill="#486581"/>
+      <text x="0" y="-23" text-anchor="middle" class="note" style="font-weight:700;fill:#1d3d57;">+Z 上</text>
+      <text x="50" y="33" text-anchor="start" class="note" style="font-weight:700;fill:#1d3d57;">−Y 外</text>
+    </g>
   </g>
 </svg>

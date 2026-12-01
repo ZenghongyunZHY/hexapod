@@ -51,44 +51,9 @@
 
 `ros2 launch hexapod_bringup v1.launch.xml` 启动 C++ 进程监督器 `hexapod_launch`，统一校验配置文件与参数后拉起三个独立 C++ 节点：**命令接收 (`hexapod_command`)** → **步态规划 (`hexapod_planner`)** → **串口执行 (`hexapod_serial`)**。
 
-```mermaid
-flowchart LR
-    subgraph EXT["外层控制层（仓库外按需扩展）"]
-        JOY["手柄节点 / 操作台\n(sensor_msgs/Joy)"]
-        APP["上层控制程序 / 桥接器\n(MotionCommand + Trigger)"]
-    end
-
-    subgraph BRINGUP["hexapod_bringup (hexapod_launch 进程监督器)"]
-        CMD["hexapod_command\n命令仲裁 · 死区映射 · 回中互锁"]
-        PLN["hexapod_planner\n三脚步态规划 · 可停性预演 · 双缓冲"]
-        SER["hexapod_serial\n独占 UART 线程 · 帧级调度 · 站姿回读"]
-        CORE[("hexapod_core\n纯 C++17 运动学与步态库")]
-    end
-
-    subgraph HW["物理硬件层"]
-        BOARD["幻尔总线舵机控制板\nUART 9600 8N1"]
-        SERVOS["18× LX-225 总线舵机\n(6 腿 × 3 自由度)"]
-    end
-
-    JOY -- "joy" --> CMD
-    APP -- "command_request" --> CMD
-    APP -- "/transition_to_standing" --> SER
-
-    CMD -- "motion_command" --> PLN
-    PLN -- "servo_plan / plan_stop" --> SER
-    SER -- "execution_status" --> PLN
-    SER -- "standing_reference (transient_local)" --> CMD
-    SER -- "standing_reference (transient_local)" --> PLN
-    PLN -. "planner_status" .-> CMD
-    PLN -. "planner_status" .-> APP
-    SER -. "joint_states / diagnostics" .-> APP
-
-    CORE -. "链接调用" .- PLN
-    CORE -. "FK / 映射校验" .- SER
-
-    SER <== "0x55 0x55 二进制帧\nCMD 0x03 / 0x0F / 0x15" ==> BOARD
-    BOARD <==> SERVOS
-```
+<div align="center">
+  <img src="docs/v1-architecture.svg" alt="Hexapod V1 系统架构与 ROS 2 通信链路" width="960" />
+</div>
 
 ### 软件包结构
 
