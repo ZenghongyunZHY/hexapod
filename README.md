@@ -59,12 +59,11 @@ ros2 launch hexapod_bringup v1.launch.xml \
 
 ## 构建与测试
 
-在 Windows 上可以用 CMake、支持 C++17 的工具链和 Python 3 独立验证核心库。下面是 MinGW 的 PowerShell 示例，从仓库根目录运行。
+在 Windows 上可以用 CMake 和支持 C++17 的工具链独立构建核心库。下面是 MinGW 的 PowerShell 示例，从仓库根目录运行。
 
 ```powershell
-cmake -S hexapod_ws/src/hexapod_core -B hexapod_ws/build/core -G 'MinGW Makefiles' -DBUILD_TESTING=ON "-Dnlohmann_json_DIR=$PWD/hexapod_ws/dependencies/json-3.11.3/cmake"
+cmake -S hexapod_ws/src/hexapod_core -B hexapod_ws/build/core -G 'MinGW Makefiles' "-Dnlohmann_json_DIR=$PWD/hexapod_ws/dependencies/json-3.11.3/cmake"
 cmake --build hexapod_ws/build/core --parallel 1
-ctest --test-dir hexapod_ws/build/core --output-on-failure
 ```
 
 在具备足够构建内存的 Linux Jazzy 环境中，可从 `hexapod_ws/` 构建启动包及其工作区依赖。虚拟串口测试沿用安装后的 `ros2 launch` 入口。
@@ -85,3 +84,4 @@ colcon test-result --verbose
 - [V1 架构](hexapod_ws/docs/v1-architecture.md)记录步态设计、消息接口及后续 IMU 和误差调节的扩展约定。
 - [物理基准](hexapod_ws/docs/physical-baseline.md)与[硬件配置](hexapod_ws/config/robot_hardware.json)记录舵机映射、零位、限位和 CAD 几何参数。 [舵机编号示意图](docs/v1-servo-numbering.svg) · [单腿几何与站姿示意图](docs/v1-leg-geometry.svg)
 - [仓库文件说明](docs/github-repository.md)列出源码、资料及本机文件的分发范围。
+- [核心库测试记录](hexapod_ws/docs/core-test-record.md)

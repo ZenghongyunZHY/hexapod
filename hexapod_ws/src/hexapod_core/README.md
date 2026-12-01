@@ -39,38 +39,19 @@
 | src/joint_mapper.cpp | 转换公式、参数就绪检查、取整与限位检查 |
 | include/hexapod_core/leg_kinematics.hpp | 三关节角类型、局部/机身 FK、双向坐标变换与局部 IK 候选/状态接口 |
 | src/leg_kinematics.cpp | V1 理想模型前置检查、相对膝角 FK、安装坐标变换、局部 IK 几何候选枚举；不执行硬件动作 |
-| test/core_tests.cpp | 使用真实基准及独立合成标定进行测试 |
-| test/ik_tests.cpp | 局部 IK 的独立零位预期、FK/IK 往返、分支、奇异状态与非法输入测试 |
 | include/hexapod_core/leg_candidate_selector.hpp、src/leg_candidate_selector.cpp | 单腿候选映射、限位过滤、策略选择与可选名义平均速度检查 |
 | include/hexapod_core/body_ik_solver.hpp、src/body_ik_solver.cpp | 六腿请求、共同段时长与逐轴速度预算、完整目标拼装及首个失败返回 |
-| test/selection_tests.cpp | 单腿映射、分支策略、奇异附近记忆与候选选择测试 |
-| test/connection_tests.cpp | 平均速度等号边界、非法请求、其他候选回退与整数名义角检查 |
-| test/body_ik_tests.cpp | 机身 IK、18 轴目标、失败不暴露部分解、速度传播及非法输入测试 |
 | include/hexapod_core/joint_interpolation.hpp、src/joint_interpolation.cpp | 普通关节角线性插值，检查比例及角度有限性；不检查限位、路径或设备能力 |
-| test/interpolation_tests.cpp | 端点/分数点、反向/静止、非法输入、浮点边界与脚端中途下探反例 |
 | include/hexapod_core/leg_path_sampler.hpp、src/leg_path_sampler.cpp | 均匀比例采样线性关节段，返回比例、连续插值角和机身坐标脚点 |
-| test/path_sampler_tests.cpp | 点数/顺序、独立六腿圆弧预期、组合关节段、静止/反向、中途下探与非法输入 |
 | include/hexapod_core/leg_path_checker.hpp、src/leg_path_checker.cpp | 显式参考平面、最小离面距离、逐点安装限位和首次失败诊断 |
-| test/path_checker_tests.cpp | 距离/限位边界、倾斜平面、首中末失败、字段一致性、配置缺失及数值溢出 |
 | include/hexapod_core/body_segment_planner.hpp、src/body_segment_planner.cpp | 组合六腿目标选择和到名义角的逐腿路径检查，全部通过才返回完整目标 |
-| test/body_segment_tests.cpp | 成功结果、两阶段失败分离、逐腿约束、末腿拒绝、名义终点与整份输入校验 |
 | include/hexapod_core/foot_trajectory.hpp、src/foot_trajectory.cpp | 同一显式规划参考中的五次平滑基线与六次抬升曲线，精确端点和输入校验 |
-| test/foot_trajectory_tests.cpp | 独立分数点、端点平缓性、刚体坐标变换、数值边界及 20 段单腿离线集成 |
-| examples/single_leg_swing_preview.cpp | 独立纯离线预览入口，全部段规划成功后输出理想/名义脚点和 18 轴位置 CSV |
-| examples/tripod_sequence_preview.cpp | 四周期离线预览入口，输出统一时间轴、段时长和 18 轴名义位置 |
-| test/preview_cli_tests.py | 调用真实可执行文件检查 20×25 CSV、15 固定轴、几何/时间和失败时无 CSV |
 | include/hexapod_core/tripod_phase.hpp、src/tripod_phase.cpp | 交替三脚分组、支撑/摆动阶段及阶段进度的无状态采样 |
-| test/tripod_phase_tests.cpp | 整数时间表、分组/支撑时长、半周期互换、浮点边界、非法输入和摆动曲线连接 |
 | include/hexapod_core/body_pose.hpp、src/body_pose.cpp | 显式规划机身原点和偏航角，机身/规划参考坐标双向点变换 |
-| test/body_pose_tests.cpp | 独立平移/旋转预期、刚体距离、往返、固定支撑脚、非法输入和溢出检查 |
 | include/hexapod_core/body_motion.hpp、src/body_motion.cpp | 恒定机身坐标 vx/vy/wz 的圆弧积分，保持高度并连续累积偏航 |
-| test/body_motion_tests.cpp | 独立圆弧/数值积分、小角度、分段一致性、输入完整性和溢出检查 |
 | include/hexapod_core/body_foot_targets.hpp、src/body_foot_targets.cpp | 按六腿计划阶段选择固定支撑点/摆动采样，并输出规划参考系与机身脚点 |
-| test/body_foot_target_tests.cpp | 混合六腿、端点衔接、固定支撑、请求完整性、异常传播和机身移动下的六腿段集成 |
 | include/hexapod_core/gait_foot_state.hpp、src/gait_foot_state.cpp | 保存规划锚点/摆动曲线，起脚和计划落脚返回更新后的候选副本 |
-| test/gait_foot_state_tests.cpp | 六腿状态转换、副本隔离、非法转换/几何、下一摆动起点和采样衔接 |
 | include/hexapod_core/swing_landing.hpp、src/swing_landing.cpp | 按下一支撑时间中点的机身水平参考脚位预测固定规划落脚点 |
-| test/swing_landing_tests.cpp | 212/200/188 mm 独立预期、反向/横移/转向、中点性质、输入/溢出及摆动到支撑集成 |
 
 ## 三脚相位本地进度（2026-11-03）
 
@@ -80,31 +61,9 @@
 
 本模块不保存阶段事件或完整周期数，不生成六腿脚点，不证明真实触地、静态稳定或可执行步态。下一步教学为规划机身位姿及脚点坐标变换。本轮未连接或同步 Pi，最新成功同步基线仍为 2026-11-02；未执行实机动作。以下较早章节保留对应日期的历史状态。
 
-## 单腿离线预览与部署（2026-11-02）
+## 早期单腿离线预览（2026-11-02）
 
-single_leg_swing_preview 独立于 BUILD_TESTING 构建，以与核心库相同的严格警告选项编译；安装到 lib/hexapod_core，供 ROS 包入口调用。原目录误拼 exemples 已更正为 examples，文件内容 SHA-256 保持 d7c7a07a8fa3c8e6c3df111d0932830b1ea90aeb085b72ec875bc5482a5c57e7。输入是显式离线候选姿态与开发参数，程序不读取舵机或发送动作。
-
-树莓派构建与离线测试仍使用 scripts/build_core.sh，显式 MAKEFLAGS=-j1。安装后可运行：
-
-```bash
-source /opt/ros/jazzy/setup.bash
-source /home/hexapod/hexapod_ws/install/setup.bash
-ros2 run hexapod_core single_leg_swing_preview \
-  /home/hexapod/hexapod_ws/config/robot_hardware.json \
-  > /home/hexapod/hexapod_ws/build/single_leg_swing_preview.csv
-```
-
-Windows 对应可执行文件为 build/hexapod_core_standalone/single_leg_swing_preview.exe，传入 config/robot_hardware.json 的实际路径。程序完整规划后才输出 20 行段终点记录：规划时间、理想脚点、名义 FK 脚点及 p1～p18，共 25 列；诊断写入 stderr。数据行从 0.1 s 到 2.0 s，不另输出 0 s 初始参考。Python 3 仅用于新增 CLI 测试，已在 BUILD_TESTING 中明确查找并在 package.xml 声明 test_depend。
-
-从 `hexapod_ws` 目录导出多周期预览。
-
-```powershell
-.\build\hexapod_core_standalone\tripod_sequence_preview.exe .\config\robot_hardware.json > .\build\tripod_sequence_preview.csv
-```
-
-该示例固定使用四周期离线回归输入。全部周期通过检查后，stdout 输出 100 行数据，每行是一个运动段。五列周期及时序数据依次为 `cycle_index`、`end_frame_index`、`start_time_s`、`end_time_s`、`duration_s`，随后是按物理 ID 排列的 `p1` 至 `p18`。每周期的首段对应终点帧 1，下一周期的首段从上一周期的终点时刻开始。诊断写入 stderr。
-
-本轮 Windows/Pi CTest 均 11/11，Pi 安装后 CLI 验证通过，两端 CSV 忽略换行形式后文本一致，数值最大差 0。原始模型回归最大名义 FK 误差约 0.392578 mm；CSV 六位小数再计算为约 0.391922 mm，二者精度层次不同，均不是实测精度。审计日志、CSV、哈希与三方比较记录位于工作区 build/deployment-20261102/；同步前有旧源码备份，未同步构建产物或驱动舵机。以下较早章节保留当时阶段状态。
+这个阶段用单腿摆动预览检查离线轨迹，Windows 和树莓派的 CTest 均通过 11 项，生成的 CSV 数值一致。后续新增多周期三脚步态预览，开发期预览源码保留在本机。 [核心库测试记录](../../docs/core-test-record.md)
 
 ## 脚端摆动目标进度（2026-11-02）
 
@@ -278,11 +237,11 @@ joint_targets 与 joint_observation 的数组都按物理 ID-1 索引。每个�
 
 2026-10-27 用户调整 V1 目标：基于角度回读的闭环误差调节仅预留接口，具体算法及到位标定/补偿配置后移。当前没有新增调节接口源码；现有 commanded_positions 保留为未来扩展边界，V1 对通过检查的目标使用与 nominal_positions 相同的位置，不以旁路表示误差已标定为零。joint_observation 与位置到角度转换继续保留，供初始化与按需诊断；不要求每帧回读再纠偏。第一帧参考必须有效，后续已接受目标对应的名义角可以作为规划参考，但不是实际观测。
 
-## 构建与测试
+## 构建
 
 JSON 依赖使用 nlohmann_json 3.10 或更高版本。当前树莓派未安装系统开发包，3.11.3 头文件及 CMake 配置集中放在工作区 dependencies/json-3.11.3；不需要管理员权限，不混入项目源码。参考：[官方 CMake 集成说明](https://json.nlohmann.me/integration/cmake/)。
 
-树莓派默认使用已验证的低内存构建入口（该脚本会完成编译、安装、测试和 ROS 包路径检查）：
+树莓派使用低内存脚本编译、安装核心库并检查 ROS 包路径。
 
 ```bash
 cd /home/hexapod/hexapod_ws
@@ -291,21 +250,14 @@ cd /home/hexapod/hexapod_ws
 
 当前系统总内存约 899 MiB、无交换空间。colcon 会按 CPU 核数自动设置 make 并行参数，因此脚本显式设置 MAKEFLAGS=-j1；只设置 CMAKE_BUILD_PARALLEL_LEVEL 不足以限制该路径。验证使用 Debug / -O0 -g0，并将脚本子进程虚拟内存限制在 512 MiB，避免一次构建耗尽整机内存。该限制不修改系统配置。
 
-使用模型的测试程序接收仓库真实 config/robot_hardware.json 的路径；相位、机身位姿变换、速度积分、脚点状态和离面策略测试不需要模型配置。当前 Windows CTest 共 22 项，覆盖模型/映射、IK、选择器、连接速度、六腿 IK、关节插值、路径采样、路径约束、六腿段、脚端曲线、三脚相位、机身位姿变换、速度积分、六腿脚点采样、脚点状态转换、支撑中点落脚规划、周期边界、周期采样、完整周期脚点、整周期关节规划、离面策略及预览 CLI。CLI 测试通过 Python 3 调用实际构建的程序，不创建影子实现。默认配置路径为源码相对路径 ../../config/robot_hardware.json，可通过 -Dhardware_config_path=/绝对路径 指定；单独复制包时须提供实际配置。
-
-普通 CMake 环境也可构建，不需要安装 ROS：
+也可在工作区根目录用普通 CMake 独立构建核心库。
 
 ```bash
-cmake -S src/hexapod_core -B build/hexapod_core_standalone -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_CXX_FLAGS_DEBUG=-O0 -g0" -Dnlohmann_json_DIR="$HOME/hexapod_ws/dependencies/json-3.11.3/cmake"
+cmake -S src/hexapod_core -B build/hexapod_core_standalone -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_CXX_FLAGS_DEBUG=-O0 -g0" "-Dnlohmann_json_DIR=$PWD/dependencies/json-3.11.3/cmake"
 cmake --build build/hexapod_core_standalone --parallel 1
-ctest --test-dir build/hexapod_core_standalone --output-on-failure
 ```
 
-测试覆盖真实 18 轴编号、500 零位、各轴命令整数范围往返及两侧边界拒绝、CAD 坐标/旋转方向/触点来源、旧配置未知项、两种符号和非零关节参考角、部分标定、量化越限、原生限位、非法数值、重复 JSON 键与安装变换冲突。FK 覆盖零位、正偏航、相对膝角、负俯仰、配置触点变化、非有限输入及无效模型拒绝。IK 正式测试覆盖独立零位、40 个伸直与 240 个普通姿态往返、近伸直分支、正负径向、多候选、反折周期去重、自由角、不可达与非法数值。合成标定和等长腿模型仅存在于测试内。
-
-Windows 编辑目录为 C:/Users/zengh/Documents/ChatGPT/hexapod/hexapod_ws/src/hexapod_core；树莓派目录为 /home/hexapod/hexapod_ws/src/hexapod_core。用户本地修改后明确要求同步时再上传，助手修改时维护双端版本；Windows 可用已有 GCC 进行本机离线编译测试，目标平台构建与验证仍在树莓派进行，不要求两端具备相同 ROS/ARM 环境。Windows 编辑器配置说明见工作区 docs/windows-vscode-workflow.md，部署验证结果见 docs/core-deployment-validation.md。该库及其测试均不打开串口或驱动舵机。
-
-长期保留的测试源码放在 test/，可复用脚本放在工作区 scripts/。测试结束后定期核对并清理过期临时副本、一次性脚本和二进制；build/ 仅保留构建产物、生成文件及必要日志，不以自动定时删除代替核对。
+开发期测试源码保留在本机。 [双端工作流](../../docs/windows-vscode-workflow.md) · [核心库测试记录](../../docs/core-test-record.md)
 
 2026-10-25 上述 IK 实现与正式 CTest 入口已完成双端同步，Windows 完整 CMake 构建及 CTest 2/2 通过；树莓派 aarch64 按低内存脚本构建安装成功，包构建约 33.1 秒，CTest 2/2 通过（约 0.58 秒），0 errors / 0 failures / 0 skipped。安装头文件和静态库与本次源码/构建一致，金属端硬件配置哈希未变化。2026-10-23 的 FK/坐标变换版本记录继续保留；以上均为离线验证。
 

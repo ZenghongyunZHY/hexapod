@@ -56,7 +56,7 @@ V1 使用 ARM64 交叉编译和 Pi 链接安装流程。安装使用同一版消
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ros2 interface show hexapod_interfaces/msg/ServoPlan
-colcon test --packages-select hexapod_core hexapod_control --executor sequential
+colcon test --packages-select hexapod_control --executor sequential
 colcon test-result --verbose
 ```
 

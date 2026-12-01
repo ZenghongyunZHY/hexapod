@@ -12,6 +12,15 @@ hexapod_ws/log/
 /docs/fixed-demo-validation.md
 /outputs/fixed-demo-validation.json
 
+# Detailed development notes and the original migration record stay local.
+/docs/core-deployment-validation.local.md
+/docs/core-deployment-validation-20261017.local.md
+
+# Retired core regression sources and offline previews stay local.
+/hexapod_ws/src/hexapod_core/test/
+/hexapod_ws/src/hexapod_core/examples/single_leg_swing_preview.cpp
+/hexapod_ws/src/hexapod_core/examples/tripod_sequence_preview.cpp
+
 # Machine-specific editor and Raspberry Pi synchronization state.
 /.pi_sync_baseline.json
 **/.vscode/

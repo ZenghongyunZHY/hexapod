@@ -7,6 +7,5 @@
   <license>MIT</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>nlohmann-json3-dev</depend>
-  <test_depend>python3</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>

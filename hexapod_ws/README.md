@@ -63,12 +63,12 @@ Windows 编辑目录：`C:/Users/zengh/Documents/ChatGPT/hexapod/hexapod_ws`。
 
 2026-10-23 的 FK/坐标变换版本已双端同步：Windows 严格编译和离线测试通过，树莓派按 scripts/build_core.sh 单任务低内存构建安装通过，CTest 1/1 通过，0 errors / 0 failures / 0 skipped。当前金属端理想触点仍为 (0,−112.53,0) mm，用户明确实物未安装胶垫。未打开舵机串口或执行实机动作。
 
-Windows 打开上一级目录的 `hexapod.code-workspace`；本地 `.vscode/` 已指定 C++17、项目头文件和 JSON 头文件路径，并使用已有 GCC 查询标准库。真实错误提示继续启用，CMake 不在打开工程时自动配置。Windows 可使用已有 GCC 进行离线编译测试；build/install/log 为各端独立产物目录，不同步树莓派二进制，也不要求 Windows 具备相同 ROS/ARM 环境。
-JSON 依赖位于 dependencies/json-3.11.3；其他三个规划包目前为空目录。
+Windows 打开上一级目录的 `hexapod.code-workspace`。本地 `.vscode/` 已指定 C++17、项目头文件和 JSON 头文件路径，并使用已有 GCC 查询标准库。真实错误提示继续启用，CMake 不在打开工程时自动配置。Windows 可使用已有 GCC 独立构建核心库。`build/`、`install/`、`log/` 为各端独立产物目录。
+JSON 依赖位于 `dependencies/json-3.11.3`。
 构建与离线测试不连接串口，也不自动驱动舵机。
 
 ## 构建与验证
 
-运行 `./scripts/build_core.sh` 完成单任务、低内存构建与离线测试。2026-10-17 树莓派构建安装及 CTest（1/1）通过；未驱动舵机。详情见 [验证记录](docs/core-deployment-validation.md)。
+在树莓派运行 `./scripts/build_core.sh`，以单任务构建、安装核心库并检查 ROS 包路径。 [核心库测试记录](docs/core-test-record.md) · [公开开发日志](docs/core-deployment-validation.md)
 
-长期测试源码放在包内 test/，可复用脚本放在 scripts/。测试结束后定期核对并清理过期临时副本、一次性脚本与二进制；build/ 仅保留产物、生成文件及必要日志，不创建自动定时删除任务。
+控制、串口和启动包的测试源码随对应软件包维护。核心库的开发期测试和 CSV 预览源码保留在本机。每轮测试结束后，手动核对并清理过期临时副本、一次性脚本与二进制。`build/` 保留产物、生成文件及必要日志。
